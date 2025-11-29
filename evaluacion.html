@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación - Ángulos</title>
+
+    <style>
+        :root {
+            --primario: #3498db;
+            --exito: #27ae60;
+            --error: #c0392b;
+            --fondo: #f5f7fa;
+            --texto: #2c3e50;
+            --gris: #7f8c8d;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: var(--fondo);
+            font-family: "Segoe UI", sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* TARJETA PRINCIPAL */
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 600px;
+            padding: 2.2rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            animation: fadeIn 0.4s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--texto);
+            font-size: 1.9rem;
+            margin-bottom: 10px;
+        }
+
+        /* ESTADÍSTICAS */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            color: var(--gris);
+            padding: 8px 0;
+        }
+
+        /* CAJA DE PREGUNTA */
+        .question-box {
+            margin-top: 20px;
+            padding: 25px;
+            background: #eef3fb;
+            border-left: 5px solid var(--primario);
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: var(--texto);
+            font-weight: bold;
+        }
+
+        /* INPUT + BOTONES */
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            width: 140px;
+            padding: 12px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #d0d5dd;
+            border-radius: 10px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        input:focus {
+            border-color: var(--primario);
+            background: #f0f7ff;
+        }
+
+        /* BOTONES */
+        button {
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+
+        .btn-submit { background: var(--exito); }
+        .btn-next { background: var(--primario); display: none; }
+
+        button:hover {
+            opacity: 0.92;
+            transform: translateY(-2px);
+        }
+
+        /* FEEDBACK */
+        .feedback {
+            margin-top: 18px;
+            font-weight: bold;
+            text-align: center;
+            min-height: 28px;
+            font-size: 1.1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .correct { color: var(--exito); }
+        .incorrect { color: var(--error); }
+
+        /* ANIMACIÓN GENERAL */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <a href="index.html" title="Volver al inicio" style="text-decoration: none; color: inherit;">
+        <svg xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        stroke-width="2" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-narrow-left">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+            <path d="M5 12l14 0" />
+            <path d="M5 12l4 4" />
+            <path d="M5 12l4 -4" />
+        </svg>
+    </a>
+    <h1>Evaluación de Ángulos</h1>
+    
+    <div class="stats">
+        <span id="progreso">Pregunta 1 de 5</span>
+        <span id="puntaje">Puntaje: 0</span>
+    </div>
+
+    <div class="question-box">
+        <p class="question-text" id="enunciado">Cargando pregunta...</p>
+    </div>
+
+    <div class="input-group">
+        <input type="number" id="respuestaUsuario" placeholder="°" autocomplete="off">
+        <button class="btn-submit" id="btnResponder" onclick="examen.verificar()">Responder</button>
+        <button class="btn-next" id="btnSiguiente" onclick="examen.siguiente()">Siguiente →</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+/**
+ * LÓGICA DE NEGOCIO (BACKEND EN JS)
+ * Implementación estricta de POO con Herencia
+ */
+
+// 1. CLASE PADRE (Abstracta)
+class Pregunta {
+    constructor(valorAngulo) {
+        this.angulo = valorAngulo;
+        this.texto = "";
+        this.respuestaCorrecta = 0;
+    }
+
+    // Método que las hijas deben sobrescribir (Polimorfismo)
+    calcularRespuesta() {
+        throw new Error("Este método debe ser implementado por la subclase");
+    }
+
+    esCorrecta(inputUsuario) {
+        return parseInt(inputUsuario) === this.respuestaCorrecta;
+    }
+}
+
+// 2. CLASE HIJA: Complementarios
+class PreguntaComplementaria extends Pregunta {
+    constructor() {
+        // Generar aleatorio entre 1 y 89
+        const aleatorio = Math.floor(Math.random() * 89) + 1;
+        super(aleatorio);
+        this.texto = `Calcula el ángulo COMPLEMENTARIO de ${this.angulo}°`;
+        this.calcularRespuesta();
+    }
+
+    calcularRespuesta() {
+        this.respuestaCorrecta = 90 - this.angulo;
+    }
+}
+
+// 3. CLASE HIJA: Suplementarios
+class PreguntaSuplementaria extends Pregunta {
+    constructor() {
+        // Generar aleatorio entre 1 y 179
+        const aleatorio = Math.floor(Math.random() * 179) + 1;
+        super(aleatorio);
+        this.texto = `Calcula el ángulo SUPLEMENTARIO de ${this.angulo}°`;
+        this.calcularRespuesta();
+    }
+
+    calcularRespuesta() {
+        this.respuestaCorrecta = 180 - this.angulo;
+    }
+}
+
+// 4. CLASE GESTORA (Controlador del Examen)
+class Evaluacion {
+    constructor(cantidadPreguntas) {
+        this.totalPreguntas = cantidadPreguntas;
+        this.preguntaActual = 0;
+        this.aciertos = 0;
+        this.preguntaActivaObj = null; // Objeto de tipo Pregunta
+        this.mejorPuntaje = localStorage.getItem('mejor_puntaje') || 0;
+        
+        // Elementos UI
+        this.uiEnunciado = document.getElementById('enunciado');
+        this.uiFeedback = document.getElementById('feedback');
+        this.uiInput = document.getElementById('respuestaUsuario');
+        this.uiBtnResponder = document.getElementById('btnResponder');
+        this.uiBtnSiguiente = document.getElementById('btnSiguiente');
+        this.uiProgreso = document.getElementById('progreso');
+        this.uiPuntaje = document.getElementById('puntaje');
+    }
+
+    iniciar() {
+        this.preguntaActual = 0;
+        this.aciertos = 0;
+        this.generarNuevaPregunta();
+        this.actualizarUI();
+    }
+
+    generarNuevaPregunta() {
+        // "Factory Pattern" simple: Lanza una moneda para decidir el tipo de pregunta
+        const tipo = Math.random() > 0.5 ? 'complementario' : 'suplementario';
+        
+        if (tipo === 'complementario') {
+            this.preguntaActivaObj = new PreguntaComplementaria();
+        } else {
+            this.preguntaActivaObj = new PreguntaSuplementaria();
+        }
+
+        // Mostrar en pantalla
+        this.uiEnunciado.textContent = this.preguntaActivaObj.texto;
+        this.uiInput.value = '';
+        this.uiInput.focus();
+        this.resetBotones();
+    }
+
+    verificar() {
+        const input = this.uiInput.value;
+        if (input === '') return;
+
+        const esCorrecto = this.preguntaActivaObj.esCorrecta(input);
+        
+        if (esCorrecto) {
+            this.aciertos++;
+            this.uiFeedback.innerHTML = "<span class='correct'>¡Correcto! Excelente trabajo.</span>";
+        } else {
+            this.uiFeedback.innerHTML = `<span class='incorrect'>Incorrecto. La respuesta era ${this.preguntaActivaObj.respuestaCorrecta}°.</span>`;
+            if (navigator.vibrate) {
+            navigator.vibrate(500); // Vibra 500ms si se equivoca
+            }
+        }
+
+        // Bloquear input y mostrar botón siguiente
+        this.uiInput.disabled = true;
+        this.uiBtnResponder.style.display = 'none';
+        this.uiBtnSiguiente.style.display = 'inline-block';
+        this.actualizarUI();
+    }
+
+    siguiente() {
+        this.preguntaActual++;
+        if (this.preguntaActual < this.totalPreguntas) {
+            this.generarNuevaPregunta();
+        } else {
+            this.finalizar();
+        }
+    }
+
+    finalizar() {
+        this.uiEnunciado.innerHTML = `¡Examen Terminado! <br> Tuviste ${this.aciertos} de ${this.totalPreguntas} aciertos.`;
+        this.uiInput.style.display = 'none';
+        this.uiBtnResponder.style.display = 'none';
+        this.uiBtnSiguiente.style.display = 'none';
+        this.uiFeedback.textContent = "";
+        
+        // Opción de reiniciar
+        const btnReiniciar = document.createElement('button');
+        btnReiniciar.textContent = "Volver a intentar";
+        btnReiniciar.className = "btn-submit"; // Reutilizamos estilo
+        btnReiniciar.onclick = () => location.reload();
+        document.querySelector('.input-group').appendChild(btnReiniciar);
+
+        // Guardar mejor puntaje localmente
+        if (this.aciertos > this.mejorPuntaje) {
+        this.mejorPuntaje = this.aciertos;
+        localStorage.setItem('mejor_puntaje', this.mejorPuntaje); // DATOS LOCALES
+        alert("¡Nuevo Récord Guardado Localmente!");
+        }
+
+        // Notificación de escritorio
+        if (Notification.permission === "granted") {
+            new Notification("¡Examen Completado!", {
+                body: `Tu puntaje final fue: ${this.aciertos}`,
+                icon: 'icons/icon-192.png',
+                vibrate: [200, 100, 200]
+            });
+        }
+    }
+
+    resetBotones() {
+        this.uiInput.disabled = false;
+        this.uiBtnResponder.style.display = 'inline-block';
+        this.uiBtnSiguiente.style.display = 'none';
+        this.uiFeedback.textContent = "";
+    }
+
+    actualizarUI() {
+        this.uiPuntaje.textContent = `Puntaje: ${this.aciertos}`;
+        this.uiProgreso.textContent = `Pregunta ${this.preguntaActual + 1} de ${this.totalPreguntas}`;
+    }
+}
+
+// INICIALIZACIÓN
+// Pedir permiso al cargar la página
+if ("Notification" in window) {
+    Notification.requestPermission();
+}
+
+const examen = new Evaluacion(10); // Examen de 5 preguntas
+examen.iniciar();
+
+</script>
+
+</body>
+</html>

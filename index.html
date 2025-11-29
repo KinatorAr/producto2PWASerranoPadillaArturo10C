@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Para Android Chrome OS y navegadores compatibles con PWA -->
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <title>Ángulos: Complementarios y Suplementarios</title>
+
+    <style>
+        /* PALETA Y VARIABLES */
+        :root {
+            --primary: #2c3e50;
+            --primary-dark: #1f2d3a;
+            --accent-blue: #3498db;
+            --accent-blue-light: #eaf4fb;
+            --accent-orange: #e67e22;
+            --accent-orange-light: #fcf3e8;
+            --success: #27ae60;
+            --success-light: #eafaf1;
+            --radius: 14px;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --bg: #f4f7f6;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 2.5rem 1rem;
+            text-align: center;
+            color: #fff;
+            box-shadow: var(--shadow);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.7rem;
+            font-weight: 700;
+        }
+        header p {
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            opacity: 0.9;
+        }
+
+        /* CONTENEDOR */
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 25px;
+        }
+
+        /* TARJETAS DE TEORÍA */
+        .card {
+            background: #fff;
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border-left: 6px solid #ddd;
+        }
+        .comp { border-left-color: var(--accent-blue); }
+        .supl { border-left-color: var(--accent-orange); }
+
+        h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.7rem;
+        }
+
+        .formula {
+            background: #eef1f5;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        /* CONCEPTOS EXTRA */
+        .extra-grid {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr 1fr;
+            margin-top: 10px;
+        }
+        .concept-box {
+            background: #fff;
+            padding: 18px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            font-size: 0.95rem;
+        }
+        .concept-box strong {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        /* SECCIÓN DE ACTIVIDADES */
+        .section-title {
+            text-align: center;
+            margin: 50px 0 20px;
+            font-size: 1.4rem;
+            color: #555;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .nav-card {
+            display: block;
+            text-decoration: none;
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 35px 25px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.25s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        }
+
+        .practice-link {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+        .practice-link:hover {
+            background: var(--accent-blue-light);
+        }
+
+        .quiz-link {
+            border-color: var(--success);
+            color: var(--success);
+        }
+        .quiz-link:hover {
+            background: var(--success-light);
+        }
+
+        .icon {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+        }
+
+        .btn-label {
+            font-size: 1.45rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .nav-grid,
+            .extra-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 2rem; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        #fact-text {
+        font-size: 1.2em;
+        color: #858585;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Geometría: Ángulos</h1>
+    <p>Aprende, practica y evalúa tus conocimientos</p>
+    <p id="fact-text">Cargando un dato curioso...</p>
+</header>
+
+<main>
+
+    <!-- COMPLEMENTARIOS -->
+    <article class="card comp">
+        <h2>📐 Ángulos Complementarios</h2>
+        <p>Dos ángulos son complementarios si la suma de sus medidas es igual a un <strong>ángulo recto (90°)</strong>.</p>
+        <p>Fórmula: <span class="formula">Â + B̂ = 90°</span></p>
+        <p><em>Ejemplo: Si Â = 32° y B̂ = 58°, entonces 32° + 58° = 90°.</em></p>
+    </article>
+
+    <!-- SUPLEMENTARIOS -->
+    <article class="card supl">
+        <h2>📏 Ángulos Suplementarios</h2>
+        <p>Dos ángulos son suplementarios si la suma de sus medidas es igual a un <strong>ángulo llano (180°)</strong>.</p>
+        <p>Fórmula: <span class="formula">D̂ + Ê = 180°</span></p>
+        <p><em>Ejemplo: Si D̂ = 75° y Ê = 105°, entonces 75° + 105° = 180°.</em></p>
+    </article>
+
+    <!-- CONCEPTOS EXTRA -->
+    <div class="extra-grid">
+        <div class="concept-box">
+            <strong>🔗 Ángulos Consecutivos</strong>
+            Comparten vértice y un lado.
+        </div>
+
+        <div class="concept-box">
+            <strong>🛤️ Ángulos Adyacentes</strong>
+            Son consecutivos y sus lados no comunes están sobre una misma recta (suman 180°).
+        </div>
+    </div>
+
+    <!-- ACTIVIDADES -->
+    <h3 class="section-title">Selecciona una actividad:</h3>
+
+    <div class="nav-grid">
+        <a href="practica.html" class="nav-card practice-link">
+            <span class="icon">✏️</span>
+            <span class="btn-label">Práctica Interactiva</span>
+            <span>Simulador visual paso a paso.</span>
+        </a>
+
+        <a href="evaluacion.html" class="nav-card quiz-link">
+            <span class="icon">📝</span>
+            <span class="btn-label">Evaluación</span>
+            <span>Preguntas aleatorias para poner a prueba tus conocimientos.</span>
+        </a>
+    </div>
+
+</main>
+
+<footer>
+    Producto 2 PWA - Desarrollo de Aplicaciones Web Avanzadas - © 2025 Serrano Padilla Arturo
+</footer>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.js');
+    }
+
+    // Función asincrona para obtener un dato curioso mezclado
+    async function mixedFact() {
+        const factText = document.getElementById("fact-text");
+
+        const localFacts = [
+        // Geometría
+        "La palabra geometría significa 'medida de la tierra'.",
+        "Los triángulos son las figuras más estables estructuralmente.",
+        "Los hexágonos permiten empaquetar espacio eficientemente.",
+        "El círculo tiene la mayor área posible para un perímetro dado.",
+        "El cubo tiene 6 caras, 12 aristas y 8 vértices.",
+        "El tetraedro es el sólido platónico más simple.",
+        "Existen solo cinco sólidos platónicos.",
+        "La suma de los ángulos interiores de un polígono es (n−2)×180°.",
+        "El triángulo equilátero tiene tres ángulos de 60°.",
+        "La desigualdad triangular siempre se cumple en cualquier triángulo.",
+        "El ángulo exterior de un triángulo es mayor que los interiores no adyacentes.",
+        "La cuerda más larga de un círculo es el diámetro.",
+        "Las diagonales del rombo son perpendiculares.",
+        "Los trapecios tienen solo un par de lados paralelos.",
+        "El baricentro es el punto de equilibrio del triángulo.",
+        "La geometría analítica usa coordenadas para describir figuras.",
+        "Un rectángulo es un tipo de paralelogramo.",
+        "Los círculos concéntricos comparten centro.",
+        "Los polígonos con más lados se acercan a un círculo.",
+        "Un dodecaedro regular tiene 12 caras pentagonales.",
+
+        // Matemáticas generales
+        "El número cero no existía en algunas culturas antiguas.",
+        "π es un número irracional que no se repite.",
+        "La sucesión de Fibonacci aparece en la naturaleza.",
+        "e es uno de los números más importantes en matemáticas.",
+        "Los números primos son infinitos.",
+        "1 no es un número primo.",
+        "El cero es número par.",
+        "La raíz de 2 fue el primer número irracional descubierto.",
+        "La proporción áurea aparece en arte y naturaleza.",
+        "El triángulo de Pascal contiene múltiples patrones.",
+        "1729 es el número taxicab famoso por Hardy y Ramanujan.",
+        "0! es igual a 1.",
+        "La probabilidad moderna nació con juegos de azar.",
+        "Los negativos tardaron siglos en aceptarse.",
+        "Los logaritmos simplificaron cálculos gigantes en su época.",
+        "Los fractales tienen dimensión no entera.",
+        "La integral calcula áreas y acumulaciones.",
+        "La derivada describe cambios instantáneos.",
+        "El infinito es un concepto, no un número.",
+        "La estadística es clave para ciencia y sociedad.",
+        "Los números complejos resuelven ecuaciones imposibles para números reales.",
+        "Un billón de segundos equivale a más de 31,700 años.",
+        "Los polinomios se usan desde la antigua Babilonia.",
+        "La suma de números del 1 al n es n(n+1)/2.",
+        "La paradoja del cumpleaños muestra resultados sorprendentes.",
+        "Los códigos secretos modernos dependen de números gigantes.",
+        "El ajedrez tiene más posiciones que átomos en el universo observable.",
+        "Los porcentajes existen desde la Edad Media.",
+        "Los fractales se repiten a todas las escalas.",
+        "Las funciones exponenciales crecen más rápido que cualquier polinómica.",
+        "El símbolo ∞ fue introducido por John Wallis.",
+        "Los números triangulares representan objetos dispuestos en pirámide.",
+        "Los cuadrados perfectos son números con raíz entera.",
+        "Los algoritmos existen desde hace miles de años.",
+        "La topología estudia las formas sin medida ni ángulos.",
+        "Las matemáticas son el lenguaje del universo, según Galileo.",
+        "El caos matemático muestra sensibilidad extrema a condiciones iniciales.",
+        "Los sistemas dinámicos modelan movimientos reales.",
+        "Los vectores describen magnitud y dirección.",
+        "Las matrices representan transformaciones espaciales.",
+        "El álgebra lineal es fundamental para gráficos 3D.",
+        "Los límites permiten definir continuidad.",
+        "La geometría no euclidiana cambió la física moderna",
+        "Los números naturales fueron los primeros usados por el ser humano.",
+        "El sistema decimal proviene de contar con los dedos.",
+        "Los romanos escribían números sin representar el cero.",
+
+        // Ángulos
+        "Los ángulos complementarios siempre suman 90°.",
+        "Los ángulos suplementarios suman 180°.",
+        "Un ángulo completo mide 360°.",
+        "Un ángulo llano mide 180°.",
+        "Los ángulos agudos miden menos de 90°.",
+        "Los obtusos miden más de 90° pero menos de 180°.",
+        "Los cóncavos miden más de 180°.",
+        "Los ángulos adyacentes comparten un lado.",
+        "Los opuestos por el vértice son congruentes.",
+        "Los alternos internos son iguales si hay paralelismo.",
+        "Los correspondientes también son congruentes.",
+        "En un triángulo, los ángulos interiores suman 180°.",
+        "Los ángulos exteriores de cualquier polígono suman 360°.",
+        "En un triángulo obtuso, los otros dos ángulos deben ser agudos.",
+        "En un triángulo equilátero todos son de 60°.",
+        "Un radian equivale a 57.2958°.",
+        "π radianes equivalen a 180°.",
+        "Los ángulos centrales determinan arcos de círculo.",
+        "Los inscritos miden la mitad del arco que interceptan.",
+        "Los ángulos negativos se miden en sentido horario."
+    ];
+    // Función para obtener un dato local aleatorio
+        const mostrarDatoLocal = () => {
+            const randomLocal = localFacts[Math.floor(Math.random() * localFacts.length)];
+            factText.textContent = randomLocal;
+            console.log("Usando dato local (Offline o Fallback)");
+        };
+
+        try {
+            // Decidir aleatoriamente si usar dato local o remoto (50% probabilidad)
+            if (Math.random() < 0.5) {
+                mostrarDatoLocal();
+                return; // Salimos de la función
+            }
+
+            // Obtener dato en INGLÉS
+            const responseFact = await fetch("https://uselessfacts.jsph.pl/api/v2/facts/random");
+            if (!responseFact.ok) throw new Error("Error en API de Datos");
+            const dataFact = await responseFact.json();
+            const textoIngles = dataFact.text;
+
+            // TRADUCIR al ESPAÑOL
+            // Usamos encodeURIComponent para que los espacios y símbolos viajen bien en la URL
+            const urlTraducir = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(textoIngles)}&langpair=en|es`;
+            
+            const responseTrans = await fetch(urlTraducir);
+            if (!responseTrans.ok) throw new Error("Error en API de Traducción");
+            
+            const dataTrans = await responseTrans.json();
+            
+            // Validamos que haya traducción
+            if(dataTrans.responseData && dataTrans.responseData.translatedText) {
+                factText.textContent = dataTrans.responseData.translatedText;
+                console.log("Dato remoto traducido con éxito.");
+            } else {
+                throw new Error("Traducción vacía");
+            }
+
+        } catch (error) {
+            // SI ALGO FALLA (Cualquiera de las dos APIs o no hay internet)
+            console.warn("Fallo en proceso remoto:", error);
+            mostrarDatoLocal(); // mostar dato local como fallback
+        }
+    }
+
+// Llamar a la función cuando el DOM esté completamente cargado
+document.addEventListener('DOMContentLoaded', (event) => {
+    mixedFact();
+});
+
+</script>
+</body>
+</html>

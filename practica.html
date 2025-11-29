@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Ángulos - PWA</title>
+
+    <style>
+        :root {
+            --primario: #3498db;
+            --secundario: #e67e22;
+            --fondo: #f5f7fa;
+            --texto: #2c3e50;
+            --bordes: #dce1e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--fondo);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .card {
+            background: white;
+            max-width: 520px;
+            width: 100%;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--texto);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            text-align: center;
+            color: #555;
+            margin-top: 0;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--bordes);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        input:focus {
+            border-color: var(--primario);
+            background: #eef6ff;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .btn-comp { background: var(--primario); }
+        .btn-supl { background: var(--secundario); }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        #resultado {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-left: 5px solid var(--primario);
+            background: #eef4ff;
+            border-radius: 8px;
+            font-size: 1rem;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ======== CANVAS ======== */
+        canvas {
+            margin-top: 25px;
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--bordes);
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            h2 { font-size: 1.6rem; }
+            button { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <a href="index.html" title="Volver al inicio" style="text-decoration: none; color: inherit;">
+        <svg xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        stroke-width="2" 
+        stroke-linecap="round" 
+        stroke-linejoin="round" 
+        class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-narrow-left">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+            <path d="M5 12l14 0" />
+            <path d="M5 12l4 4" />
+            <path d="M5 12l4 -4" />
+        </svg>
+    </a>
+    <h2>Simulador de Ángulos</h2>
+    <p>Ingresa un ángulo y selecciona el tipo de cálculo:</p>
+    <div class="controls">
+        <input type="number" id="inputAngulo" placeholder="Introduce un valor (ej. 45°)" min="1" max="179">
+    </div>
+
+    <div class="controls">
+        <button class="btn-comp" onclick="app.calcular('complementario')">Complementario</button>
+        <button class="btn-supl" onclick="app.calcular('suplementario')">Suplementario</button>
+    </div>
+
+    <div id="resultado"></div>
+    <canvas id="lienzo" width="400" height="250"></canvas>
+</div>
+
+<script>
+
+/**
+ * LÓGICA EN POO (JAVASCRIPT)
+ * --------------------------
+ * Mapeo con el Diagrama UML:
+ * - Clase Angulo: Maneja la data y validaciones.
+ * - Clase Calculadora: Realiza la operación matemática.
+ * - Clase UI: Dibuja y maneja el DOM (Interfaz).
+ */
+
+class Angulo {
+    constructor(valor) {
+        this.valor = parseFloat(valor);
+    }
+
+    esValido() {
+        return !isNaN(this.valor) && this.valor > 0;
+    }
+}
+
+class Calculadora {
+    static obtenerComplemento(anguloObj) {
+        if (anguloObj.valor >= 90) throw new Error("Para el complemento, el ángulo debe ser menor a 90°.");
+        return 90 - anguloObj.valor;
+    }
+
+    static obtenerSuplemento(anguloObj) {
+        if (anguloObj.valor >= 180) throw new Error("Para el suplemento, el ángulo debe ser menor a 180°.");
+        return 180 - anguloObj.valor;
+    }
+}
+
+class VisualizadorCanvas {
+    constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.width = this.canvas.width;
+        this.height = this.canvas.height;
+        // Coordenadas del origen (centro abajo)
+        this.originX = this.width / 2;
+        this.originY = this.height - 30; 
+        this.radio = 120;
+    }
+
+    limpiar() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+    }
+
+    dibujarBase(esSuplementario) {
+        this.ctx.beginPath();
+        this.ctx.lineWidth = 3;
+        this.ctx.strokeStyle = "#333";
+        // Línea base
+        if (esSuplementario) {
+            // Línea recta completa (180 grados)
+            this.ctx.moveTo(this.originX - this.radio - 20, this.originY);
+            this.ctx.lineTo(this.originX + this.radio + 20, this.originY);
+        } else {
+            // Forma de L (90 grados)
+            this.ctx.moveTo(this.originX, this.originY - this.radio - 20); // Vertical
+            this.ctx.lineTo(this.originX, this.originY); // Centro
+            this.ctx.lineTo(this.originX + this.radio + 20, this.originY); // Horizontal
+        }
+        this.ctx.stroke();
+    }
+
+    dibujarAngulo(grados, color, esSuplementario) {
+        // Convertir grados a radianes (JS usa radianes)
+        // Nota: En Canvas, Y crece hacia abajo, así que invertimos el ángulo
+        const radianes = (grados * Math.PI) / 180;
+        
+        const xFinal = this.originX + this.radio * Math.cos(-radianes);
+        const yFinal = this.originY + this.radio * Math.sin(-radianes);
+
+        // Dibujar el rayo del ángulo
+        this.ctx.beginPath();
+        this.ctx.strokeStyle = "#e74c3c"; // Rojo para el vector
+        this.ctx.moveTo(this.originX, this.originY);
+        this.ctx.lineTo(xFinal, yFinal);
+        this.ctx.stroke();
+
+        // Dibujar el arco (relleno)
+        this.ctx.beginPath();
+        this.ctx.fillStyle = color;
+        this.ctx.globalAlpha = 0.3; // Transparencia
+        this.ctx.moveTo(this.originX, this.originY);
+        this.ctx.arc(this.originX, this.originY, 50, 0, -radianes, true);
+        this.ctx.fill();
+        this.ctx.globalAlpha = 1.0;
+        
+        // Texto
+        this.ctx.fillStyle = "#000";
+        this.ctx.font = "16px Arial";
+        this.ctx.fillText(grados + "°", xFinal + 10, yFinal - 10);
+    }
+}
+
+// Controlador Principal
+const app = {
+    canvas: new VisualizadorCanvas('lienzo'),
+    
+    calcular: function(tipo) {
+        const input = document.getElementById('inputAngulo').value;
+        const divRes = document.getElementById('resultado');
+        const anguloUsuario = new Angulo(input);
+
+        // Limpieza UI
+        divRes.style.display = 'block';
+        this.canvas.limpiar();
+
+        if (!anguloUsuario.esValido()) {
+            divRes.innerHTML = "Por favor ingresa un número válido.";
+            divRes.style.borderLeftColor = "red";
+            return;
+        }
+
+        try {
+            let resultado, mensaje, colorArco;
+            let esSuplementario = (tipo === 'suplementario');
+
+            if (tipo === 'complementario') {
+                resultado = Calculadora.obtenerComplemento(anguloUsuario);
+                mensaje = `El complemento de <b>${anguloUsuario.valor}°</b> es <b>${resultado}°</b> <br><small>(Porque ${anguloUsuario.valor} + ${resultado} = 90)</small>`;
+                colorArco = "#3498db"; // Azul
+            } else {
+                resultado = Calculadora.obtenerSuplemento(anguloUsuario);
+                mensaje = `El suplemento de <b>${anguloUsuario.valor}°</b> es <b>${resultado}°</b> <br><small>(Porque ${anguloUsuario.valor} + ${resultado} = 180)</small>`;
+                colorArco = "#e67e22"; // Naranja
+            }
+
+            // Mostrar Texto
+            divRes.innerHTML = mensaje;
+            divRes.style.borderLeftColor = colorArco;
+
+            // Dibujar en Canvas
+            this.canvas.dibujarBase(esSuplementario);
+            this.canvas.dibujarAngulo(anguloUsuario.valor, colorArco, esSuplementario);
+
+        } catch (error) {
+            divRes.innerHTML = error.message;
+            divRes.style.borderLeftColor = "orange";
+        }
+    }
+};
+</script>
+
+</body>
+</html>
